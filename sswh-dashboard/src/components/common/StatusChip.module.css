@@ -1,0 +1,32 @@
+.fp-chip {
+  align-items: center;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  display: inline-flex;
+  font-size: 0.72rem;
+  font-weight: 720;
+  gap: 0.35rem;
+  line-height: 1;
+  padding: 0.4rem 0.58rem;
+  white-space: nowrap;
+}
+
+.fp-good {
+  background: var(--fp-good-soft);
+  color: var(--fp-good);
+}
+
+.fp-warning {
+  background: var(--fp-warning-soft);
+  color: var(--fp-warning);
+}
+
+.fp-bad {
+  background: var(--fp-bad-soft);
+  color: var(--fp-bad);
+}
+
+.fp-unknown {
+  background: var(--fp-neutral-soft);
+  color: var(--fp-muted);
+}

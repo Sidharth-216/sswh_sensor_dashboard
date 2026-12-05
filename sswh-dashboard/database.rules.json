@@ -1,0 +1,132 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+    "users": {
+      "$uid": {
+        ".read": "auth != null && auth.uid === $uid",
+        ".write": false
+      }
+    },
+    "deviceRegistry": {
+      ".read": false,
+      ".write": false
+    },
+    "devices": {
+      "$deviceId": {
+        ".read": "auth != null && (root.child('users').child(auth.uid).child('role').val() != null || auth.uid === root.child('deviceRegistry').child($deviceId).val())",
+        "meta": {
+          ".write": "auth != null && auth.uid === root.child('deviceRegistry').child($deviceId).val()"
+        },
+        "latest": {
+          ".write": "auth != null && auth.uid === root.child('deviceRegistry').child($deviceId).val()",
+          ".validate": "newData.hasChildren(['ts','ph','tds','turbidity']) && newData.child('ts').isNumber()"
+        },
+        "history": {
+          ".indexOn": ["ts"],
+          "$entryId": {
+            ".write": "auth != null && auth.uid === root.child('deviceRegistry').child($deviceId).val()",
+            ".validate": "newData.hasChildren(['ts']) && newData.child('ts').isNumber()"
+          }
+        },
+        "events": {
+          ".indexOn": ["ts"],
+          "$eventId": {
+            ".write": "auth != null && auth.uid === root.child('deviceRegistry').child($deviceId).val()"
+          }
+        },
+        "commands": {
+          ".write": "auth != null && root.child('users').child(auth.uid).child('role').val() === 'admin'",
+          ".validate": "newData.hasChildren(['seq'])",
+          "mode": {
+            ".validate": "newData.isString() && (newData.val() === 'AUTO' || newData.val() === 'MANUAL')"
+          },
+          "pump1": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pump2": {
+            ".validate": "newData.isBoolean()"
+          },
+          "pump3": {
+            ".validate": "newData.isBoolean()"
+          },
+          "valve1": {
+            ".validate": "newData.isBoolean()"
+          },
+          "valve2": {
+            ".validate": "newData.isBoolean()"
+          },
+          "valve3": {
+            ".validate": "newData.isBoolean()"
+          },
+          "sensorsEnabled": {
+            "ph": {
+              ".validate": "newData.isBoolean()"
+            },
+            "tds": {
+              ".validate": "newData.isBoolean()"
+            },
+            "turb": {
+              ".validate": "newData.isBoolean()"
+            },
+            "level": {
+              ".validate": "newData.isBoolean()"
+            },
+            "waterTemp": {
+              ".validate": "newData.isBoolean()"
+            },
+            "dht": {
+              ".validate": "newData.isBoolean()"
+            },
+            "$other": {
+              ".validate": false
+            }
+          },
+          "resetFlow1": {
+            ".validate": "newData.isNumber()"
+          },
+          "resetFlow2": {
+            ".validate": "newData.isNumber()"
+          },
+          "resetFlow3": {
+            ".validate": "newData.isNumber()"
+          },
+          "ackFault": {
+            ".validate": "newData.isNumber()"
+          },
+          "seq": {
+            ".validate": "newData.isNumber()"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "updatedBy": {
+            ".validate": "newData.isString()"
+          },
+          "$other": {
+            ".validate": false
+          }
+        },
+        "commandAck": {
+          ".write": "auth != null && auth.uid === root.child('deviceRegistry').child($deviceId).val()",
+          ".validate": "newData.hasChildren(['seq','ts','result'])",
+          "seq": {
+            ".validate": "newData.isNumber()"
+          },
+          "ts": {
+            ".validate": "newData.isNumber()"
+          },
+          "result": {
+            ".validate": "newData.isString() && (newData.val() === 'applied' || newData.val() === 'partial' || newData.val() === 'rejected')"
+          },
+          "reason": {
+            ".validate": "newData.isString() && newData.val().length < 100"
+          },
+          "$other": {
+            ".validate": false
+          }
+        }
+      }
+    }
+  }
+}

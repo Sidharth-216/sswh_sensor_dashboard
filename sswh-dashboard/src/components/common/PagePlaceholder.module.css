@@ -1,0 +1,25 @@
+.fp-page {
+  max-width: 52rem;
+}
+
+.fp-eyebrow {
+  color: var(--fp-accent);
+  font-size: 0.68rem;
+  font-weight: 780;
+  letter-spacing: 0.1em;
+  margin: 0 0 var(--fp-space-2);
+  text-transform: uppercase;
+}
+
+.fp-title {
+  color: var(--fp-ink);
+  font-size: clamp(2rem, 5vw, 3rem);
+  letter-spacing: -0.055em;
+  margin: 0;
+}
+
+.fp-description {
+  color: var(--fp-muted);
+  line-height: 1.6;
+  margin-top: var(--fp-space-3);
+}
