@@ -1,8 +1,12 @@
 import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import type { PropsWithChildren } from 'react'
 import { MemoryRouter, useNavigate } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import App from '../App'
+import { AuthContext } from '../auth/authContext'
+import type { AuthContextValue } from '../auth/authContext'
 import { mockSource } from '../data/mockSource'
+import { AppRoutes } from '../routes'
 
 function DirectControlNavigation() {
   const navigate = useNavigate()
@@ -13,11 +17,39 @@ function DirectControlNavigation() {
   )
 }
 
-describe('app routes', () => {
+function renderSignedInApp(initialEntry = '/dashboard') {
+  return render(
+    <MemoryRouter initialEntries={[initialEntry]}>
+      <App />
+      <DirectControlNavigation />
+    </MemoryRouter>,
+  )
+}
+
+async function signInViaUi(initialEntry = '/login') {
+  const view = renderSignedInApp(initialEntry)
+  fireEvent.change(screen.getByLabelText('Email address'), {
+    target: { value: 'operator@sswh.example' },
+  })
+  fireEvent.change(screen.getByLabelText('Password'), {
+    target: { value: 'secret123' },
+  })
+  fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
+  await screen.findByRole('heading', { name: 'Water system overview' })
+  return view
+}
+
+function makeAuthWrapper(value: AuthContextValue) {
+  return function Wrapper({ children }: PropsWithChildren) {
+    return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
+  }
+}
+
+describe('landing, authentication, and protected dashboard routes', () => {
   beforeEach(() => mockSource.trigger('reset'))
   afterEach(() => vi.restoreAllMocks())
 
-  it('renders the dashboard route and main navigation', () => {
+  it('renders the public landing page first with logo, intro, Sign Up, and Login', () => {
     render(
       <MemoryRouter initialEntries={['/']}>
         <App />
@@ -25,11 +57,144 @@ describe('app routes', () => {
     )
 
     expect(
+      screen.getByRole('heading', {
+        name: 'Smart Sustainable Water Harvestment',
+      }),
+    ).toBeInTheDocument()
+    expect(
+      screen.getByAltText('SSWH Research Innovation Private Limited logo'),
+    ).toBeInTheDocument()
+    expect(
+      screen.getAllByRole('link', { name: /Sign Up/i })[0],
+    ).toHaveAttribute('href', '/signup')
+    expect(screen.getAllByRole('link', { name: /Login/i })[0]).toHaveAttribute(
+      'href',
+      '/login',
+    )
+    expect(
+      screen.queryByRole('heading', { name: 'Water system overview' }),
+    ).not.toBeInTheDocument()
+  })
+
+  it('blocks unauthenticated visitors from protected dashboard, history, device, and control routes', async () => {
+    for (const path of ['/dashboard', '/history', '/device', '/control']) {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[path]}>
+          <App />
+        </MemoryRouter>,
+      )
+
+      expect(
+        await screen.findByRole('heading', { name: 'Sign in' }),
+      ).toBeVisible()
+      expect(
+        screen.queryByRole('heading', { name: 'Water system overview' }),
+      ).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('allows signing up and redirects to the dashboard', async () => {
+    render(
+      <MemoryRouter initialEntries={['/signup']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Full name'), {
+      target: { value: 'Ada Lovelace' },
+    })
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'ada@sswh.example' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'password123' },
+    })
+    fireEvent.change(screen.getByLabelText('Confirm password'), {
+      target: { value: 'password123' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+    expect(
+      await screen.findByRole('heading', { name: 'Water system overview' }),
+    ).toBeInTheDocument()
+  })
+
+  it('shows a validation alert when sign-up passwords do not match', async () => {
+    render(
+      <MemoryRouter initialEntries={['/signup']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Full name'), {
+      target: { value: 'Ada Lovelace' },
+    })
+    fireEvent.change(screen.getByLabelText('Email address'), {
+      target: { value: 'ada@sswh.example' },
+    })
+    fireEvent.change(screen.getByLabelText('Password'), {
+      target: { value: 'password123' },
+    })
+    fireEvent.change(screen.getByLabelText('Confirm password'), {
+      target: { value: 'different123' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Create account' }))
+
+    expect(await screen.findByRole('alert')).toHaveTextContent(
+      'Passwords do not match.',
+    )
+  })
+
+  it('prevents authenticated users from returning to login or signup', async () => {
+    const viewerAuth: AuthContextValue = {
+      role: 'viewer',
+      isAdmin: false,
+      isLoading: false,
+      authResolved: true,
+      userId: 'viewer-1',
+      isFirebaseAuth: false,
+      userEmail: 'viewer@sswh.example',
+      error: null,
+      signIn: async () => undefined,
+      signUp: async () => undefined,
+      signOut: async () => undefined,
+    }
+
+    for (const path of ['/login', '/signup']) {
+      const { unmount } = render(
+        <MemoryRouter initialEntries={[path]}>
+          <AppRoutes />
+        </MemoryRouter>,
+        { wrapper: makeAuthWrapper(viewerAuth) },
+      )
+
+      expect(
+        await screen.findByRole('heading', { name: 'Water system overview' }),
+      ).toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: 'Sign in' }),
+      ).not.toBeInTheDocument()
+      expect(
+        screen.queryByRole('heading', { name: 'Sign up' }),
+      ).not.toBeInTheDocument()
+      unmount()
+    }
+  })
+
+  it('renders the dashboard route and main navigation after login', async () => {
+    await signInViaUi()
+
+    expect(
       screen.getByRole('heading', { name: 'Water system overview' }),
     ).toBeInTheDocument()
     expect(
       screen.getByRole('navigation', { name: 'Main navigation' }),
     ).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
+      'href',
+      '/history',
+    )
   })
 
   it('renders an empty first-reading state without an error alert', async () => {
@@ -38,10 +203,25 @@ describe('app routes', () => {
       return () => undefined
     })
 
+    const viewerAuth: AuthContextValue = {
+      role: 'viewer',
+      isAdmin: false,
+      isLoading: false,
+      authResolved: true,
+      userId: 'viewer-1',
+      isFirebaseAuth: false,
+      userEmail: 'viewer@sswh.example',
+      error: null,
+      signIn: async () => undefined,
+      signUp: async () => undefined,
+      signOut: async () => undefined,
+    }
+
     render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
+      <MemoryRouter initialEntries={['/dashboard']}>
+        <AppRoutes />
       </MemoryRouter>,
+      { wrapper: makeAuthWrapper(viewerAuth) },
     )
 
     expect(
@@ -50,26 +230,8 @@ describe('app routes', () => {
     expect(screen.queryByRole('alert')).not.toBeInTheDocument()
   })
 
-  it('links to the history route', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
-
-    expect(screen.getByRole('link', { name: 'History' })).toHaveAttribute(
-      'href',
-      '/history',
-    )
-  })
-
   it('shows the control page and navigation only for mock admins', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-        <DirectControlNavigation />
-      </MemoryRouter>,
-    )
+    await signInViaUi()
 
     fireEvent.click(screen.getByText('Simulator controls'))
     fireEvent.change(screen.getByRole('combobox', { name: 'Mock user role' }), {
@@ -96,27 +258,8 @@ describe('app routes', () => {
     expect(screen.getByRole('button', { name: 'STOP ALL' })).toBeInTheDocument()
   })
 
-  it('redirects signed-out users away from the control route', async () => {
-    render(
-      <MemoryRouter initialEntries={['/control']}>
-        <App />
-      </MemoryRouter>,
-    )
-
-    expect(
-      await screen.findByRole('heading', { name: 'Sign in' }),
-    ).toBeVisible()
-    expect(
-      screen.queryByRole('heading', { name: 'Device control' }),
-    ).not.toBeInTheDocument()
-  })
-
-  it('colors readings by metric and labels pH reaction separately from quality', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
+  it('colors readings by metric and labels pH reaction separately from quality', async () => {
+    await signInViaUi()
 
     const phCard = screen
       .getByRole('heading', { name: 'pH' })
@@ -148,12 +291,8 @@ describe('app routes', () => {
     )
   })
 
-  it('refreshes the current reading without resetting simulator state', () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
+  it('refreshes the current reading without resetting simulator state', async () => {
+    await signInViaUi()
 
     fireEvent.click(screen.getByText('Simulator controls'))
     fireEvent.click(
@@ -170,11 +309,7 @@ describe('app routes', () => {
   })
 
   it('shows an explicit sensor error instead of its numeric value', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
+    await signInViaUi()
 
     fireEvent.click(screen.getByText('Simulator controls'))
     fireEvent.click(
@@ -189,11 +324,7 @@ describe('app routes', () => {
   })
 
   it('allows the dev panel to trigger safe state and device offline states', async () => {
-    render(
-      <MemoryRouter initialEntries={['/']}>
-        <App />
-      </MemoryRouter>,
-    )
+    await signInViaUi()
 
     fireEvent.click(screen.getByText('Simulator controls'))
     fireEvent.click(screen.getByRole('button', { name: 'Activate safe state' }))

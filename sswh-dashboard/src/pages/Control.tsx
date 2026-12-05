@@ -170,7 +170,7 @@ export function Control() {
     return () => window.clearInterval(timer)
   }, [commandPending])
 
-  if (!isAdmin) return <Navigate replace to="/" />
+  if (!isAdmin) return <Navigate replace to="/dashboard" />
 
   if ((!latest || !commands) && dataError) {
     return (

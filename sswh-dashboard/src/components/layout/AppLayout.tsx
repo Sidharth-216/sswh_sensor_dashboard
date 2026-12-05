@@ -1,6 +1,7 @@
-import { Activity, LogOut, Moon, Sun } from 'lucide-react'
+import { LogOut, Moon, Sun } from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
+import sswhLogo from '../../assets/sswh-logo.png'
 import { DEVICE_ID } from '../../config/constants'
 import { useLatest } from '../../hooks/useLatest'
 import { useMeta } from '../../hooks/useMeta'
@@ -12,7 +13,7 @@ import { useMockAuth } from '../../auth/useMockAuth'
 import styles from './AppLayout.module.css'
 
 const navigation = [
-  { label: 'Dashboard', to: '/' },
+  { label: 'Dashboard', to: '/dashboard' },
   { label: 'History', to: '/history' },
   { label: 'Device', to: '/device' },
 ]
@@ -53,18 +54,24 @@ export function AppLayout() {
         <div className={styles['fp-header-top']}>
           <NavLink
             className={styles['fp-brand']}
-            to="/"
+            to="/dashboard"
             aria-label="SSWH dashboard home"
           >
-            <span className={styles['fp-brand-mark']} aria-hidden="true">
-              <Activity size={19} strokeWidth={2.3} />
-            </span>
+            <img
+              alt=""
+              aria-hidden="true"
+              className={styles['fp-brand-logo']}
+              src={sswhLogo}
+            />
             <span>
               SSWH <span className={styles['fp-brand-light']}>Monitor</span>
             </span>
           </NavLink>
           <div className={styles['fp-top-actions']}>
-            {isFirebaseAuth && role !== 'signed-out' ? (
+            <NavLink className={styles['fp-sign-in']} to="/">
+              Home
+            </NavLink>
+            {role !== 'signed-out' ? (
               <button
                 className={styles['fp-sign-in']}
                 onClick={handleSignOut}
@@ -144,7 +151,7 @@ export function AppLayout() {
                   ? `${styles['fp-nav-link']} ${styles['fp-active']}`
                   : styles['fp-nav-link']
               }
-              end={to === '/'}
+              end={to === '/dashboard'}
               to={to}
             >
               {label}

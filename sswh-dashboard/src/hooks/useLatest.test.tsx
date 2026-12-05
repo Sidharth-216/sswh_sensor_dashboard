@@ -17,6 +17,7 @@ function authValue(userId: string | null): AuthContextValue {
     userEmail: userId ? 'viewer@example.test' : null,
     error: null,
     signIn: async () => undefined,
+    signUp: async () => undefined,
     signOut: async () => undefined,
   }
 }

@@ -37,14 +37,12 @@
   text-decoration: none;
 }
 
-.fp-brand-mark {
-  align-items: center;
-  background: var(--fp-accent);
-  border-radius: 0.55rem;
-  color: var(--fp-on-accent);
-  display: inline-flex;
+.fp-brand-logo {
+  aspect-ratio: 1 / 1;
+  display: block;
+  flex-shrink: 0;
   height: 2rem;
-  justify-content: center;
+  object-fit: contain;
   width: 2rem;
 }
 

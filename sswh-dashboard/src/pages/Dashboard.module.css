@@ -498,7 +498,11 @@
 }
 
 .fp-tank-reading[data-tone] .fp-value-display[data-tone] {
-  background: color-mix(in srgb, var(--fp-reading-accent) 82%, var(--fp-ink));
+  background: color-mix(
+    in srgb,
+    var(--fp-reading-accent) 88%,
+    var(--fp-reading-ink)
+  );
 }
 
 .fp-tank-percent {
@@ -1061,15 +1065,17 @@
   color: var(--fp-good);
 }
 
-.fp-dashboard[data-online='false'] .fp-reading-value,
-.fp-dashboard[data-online='false'] .fp-reading-unit,
-.fp-dashboard[data-online='false'] .fp-tank-percent,
-.fp-dashboard[data-online='false'] .fp-tank-centimeters,
-.fp-dashboard[data-online='false'] .fp-flow-rate,
-.fp-dashboard[data-online='false'] .fp-flow-total,
-.fp-dashboard[data-online='false'] .fp-value-reading,
-.fp-dashboard[data-online='false'] .fp-system-row strong {
+.fp-dashboard[data-online='false'] .fp-system-row:not([data-tone]) strong {
   color: var(--fp-muted);
+}
+
+.fp-dashboard[data-online='false'] .fp-quality-reading[data-tone],
+.fp-dashboard[data-online='false'] .fp-tank-reading[data-tone],
+.fp-dashboard[data-online='false'] .fp-environment-reading[data-tone],
+.fp-dashboard[data-online='false'] .fp-flow-reading[data-tone],
+.fp-dashboard[data-online='false'] .fp-system-row[data-tone] {
+  filter: saturate(0.72);
+  opacity: 0.86;
 }
 
 .fp-dashboard[data-online='false'] .fp-water-fill {

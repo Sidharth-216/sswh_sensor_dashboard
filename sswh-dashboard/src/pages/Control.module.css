@@ -189,7 +189,7 @@
 .fp-secondary-button:disabled,
 .fp-stop-all:disabled {
   cursor: not-allowed;
-  opacity: 0.55;
+  opacity: 0.78;
 }
 
 .fp-output-row .fp-toggle:disabled,
@@ -271,8 +271,9 @@
 }
 
 .fp-output-state > span:not(.fp-command-status) {
-  color: var(--fp-muted);
-  font-size: 0.64rem;
+  color: var(--fp-ink);
+  font-size: 0.68rem;
+  font-weight: 560;
 }
 
 .fp-command-status {
@@ -332,7 +333,7 @@
   background: #8f3128;
   border: 2px solid #8f3128;
   border-radius: var(--fp-radius-sm);
-  color: var(--fp-on-accent);
+  color: #fffdf7;
   cursor: pointer;
   display: inline-flex;
   flex: 0 0 auto;

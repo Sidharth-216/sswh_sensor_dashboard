@@ -25,6 +25,7 @@ const adminAuth: AuthContextValue = {
   userEmail: null,
   error: null,
   signIn: async () => undefined,
+  signUp: async () => undefined,
   signOut: async () => undefined,
 }
 
