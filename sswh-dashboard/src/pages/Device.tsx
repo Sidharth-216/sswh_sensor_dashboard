@@ -167,33 +167,33 @@ export function Device() {
             <tbody>
               <tr>
                 <th scope="row">pH</th>
-                <td>
+                <td data-label="Good">
                   <StatusChip
                     label={`${thresholds.ph.min}–${thresholds.ph.max}`}
                     status="good"
                   />
                 </td>
-                <td>—</td>
-                <td>
+                <td data-label="Warning">—</td>
+                <td data-label="Bad">
                   &lt; {thresholds.ph.min} or &gt; {thresholds.ph.max}
                 </td>
               </tr>
               <tr>
                 <th scope="row">TDS (mg/L)</th>
-                <td>≤ {thresholds.tds.goodMax}</td>
-                <td>
+                <td data-label="Good">≤ {thresholds.tds.goodMax}</td>
+                <td data-label="Warning">
                   &gt; {thresholds.tds.goodMax}–{thresholds.tds.warningMax}
                 </td>
-                <td>&gt; {thresholds.tds.warningMax}</td>
+                <td data-label="Bad">&gt; {thresholds.tds.warningMax}</td>
               </tr>
               <tr>
                 <th scope="row">Turbidity (NTU)</th>
-                <td>≤ {thresholds.turbidity.goodMax}</td>
-                <td>
+                <td data-label="Good">≤ {thresholds.turbidity.goodMax}</td>
+                <td data-label="Warning">
                   &gt; {thresholds.turbidity.goodMax}–
                   {thresholds.turbidity.warningMax}
                 </td>
-                <td>&gt; {thresholds.turbidity.warningMax}</td>
+                <td data-label="Bad">&gt; {thresholds.turbidity.warningMax}</td>
               </tr>
             </tbody>
           </table>

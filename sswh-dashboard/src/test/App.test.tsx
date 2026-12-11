@@ -46,8 +46,27 @@ function makeAuthWrapper(value: AuthContextValue) {
 }
 
 describe('landing, authentication, and protected dashboard routes', () => {
-  beforeEach(() => mockSource.trigger('reset'))
+  beforeEach(() => {
+    window.localStorage.clear()
+    mockSource.trigger('reset')
+  })
   afterEach(() => vi.restoreAllMocks())
+
+  it('defaults to light mode and allows toggling to dark theme', () => {
+    render(
+      <MemoryRouter initialEntries={['/']}>
+        <App />
+      </MemoryRouter>,
+    )
+
+    expect(document.documentElement.dataset.theme).toBe('light')
+    const toggle = screen.getByRole('button', { name: 'Switch to dark theme' })
+    fireEvent.click(toggle)
+    expect(document.documentElement.dataset.theme).toBe('dark')
+    expect(
+      screen.getByRole('button', { name: 'Switch to light theme' }),
+    ).toBeInTheDocument()
+  })
 
   it('renders the public landing page first with logo, intro, Sign Up, and Login', () => {
     render(

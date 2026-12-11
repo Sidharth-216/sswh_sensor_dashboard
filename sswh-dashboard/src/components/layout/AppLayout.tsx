@@ -1,4 +1,13 @@
-import { LogOut, Moon, Sun } from 'lucide-react'
+import {
+  Cpu,
+  History,
+  Home,
+  LayoutDashboard,
+  LogOut,
+  Moon,
+  SlidersHorizontal,
+  Sun,
+} from 'lucide-react'
 import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import sswhLogo from '../../assets/sswh-logo.png'
@@ -13,9 +22,9 @@ import { useMockAuth } from '../../auth/useMockAuth'
 import styles from './AppLayout.module.css'
 
 const navigation = [
-  { label: 'Dashboard', to: '/dashboard' },
-  { label: 'History', to: '/history' },
-  { label: 'Device', to: '/device' },
+  { label: 'Dashboard', to: '/dashboard', icon: LayoutDashboard },
+  { label: 'History', to: '/history', icon: History },
+  { label: 'Device', to: '/device', icon: Cpu },
 ]
 
 export function AppLayout() {
@@ -48,6 +57,13 @@ export function AppLayout() {
     })
   }
 
+  const navItems = [
+    ...navigation,
+    ...(isAdmin
+      ? [{ label: 'Control', to: '/control', icon: SlidersHorizontal }]
+      : []),
+  ]
+
   return (
     <div className={styles['fp-shell']}>
       <header className={styles['fp-header']}>
@@ -63,25 +79,37 @@ export function AppLayout() {
               className={styles['fp-brand-logo']}
               src={sswhLogo}
             />
-            <span>
+            <span className={styles['fp-brand-text']}>
               SSWH <span className={styles['fp-brand-light']}>Monitor</span>
             </span>
           </NavLink>
           <div className={styles['fp-top-actions']}>
-            <NavLink className={styles['fp-sign-in']} to="/">
-              Home
+            <NavLink className={styles['fp-header-pill']} to="/">
+              <Home aria-hidden="true" size={14} />
+              <span className={styles['fp-home-label']}>Home</span>
             </NavLink>
             {role !== 'signed-out' ? (
-              <button
-                className={styles['fp-sign-in']}
-                onClick={handleSignOut}
-                type="button"
-              >
-                <LogOut aria-hidden="true" size={14} />
-                {userEmail ?? 'Sign out'}
-              </button>
+              <>
+                {userEmail && (
+                  <span
+                    className={styles['fp-user-email-desktop']}
+                    title={userEmail}
+                  >
+                    {userEmail}
+                  </span>
+                )}
+                <button
+                  aria-label="Sign out"
+                  className={`${styles['fp-header-pill']} ${styles['fp-sign-out-btn']}`}
+                  onClick={handleSignOut}
+                  type="button"
+                >
+                  <LogOut aria-hidden="true" size={14} />
+                  <span>Sign out</span>
+                </button>
+              </>
             ) : (
-              <NavLink className={styles['fp-sign-in']} to="/login">
+              <NavLink className={styles['fp-header-pill']} to="/login">
                 Sign in
               </NavLink>
             )}
@@ -111,22 +139,32 @@ export function AppLayout() {
                 : 'Illustrative demo'}
             </span>
           </div>
-          <div className={styles['fp-live-status']}>
-            <span
-              className={`${styles['fp-online-dot']} ${online ? styles['fp-dot-live'] : styles['fp-dot-offline']}`}
-              aria-hidden="true"
-            />
-            <span
-              className={online ? styles['fp-online'] : styles['fp-offline']}
-            >
-              {online ? 'Online' : 'Offline'}
-            </span>
-            <span className={styles['fp-updated']}>
-              {online
-                ? `Updated ${formatAge(latest?.ts, serverNow)}`
-                : `Last seen ${formatAge(latest?.ts, serverNow)}`}
-            </span>
-            <span className={styles['fp-mode']}>{latest?.mode ?? '—'}</span>
+          <div className={styles['fp-status-cluster']}>
+            {role !== 'signed-out' && userEmail && (
+              <span
+                className={styles['fp-user-email-mobile']}
+                title={userEmail}
+              >
+                {userEmail}
+              </span>
+            )}
+            <div className={styles['fp-live-status']}>
+              <span
+                className={`${styles['fp-online-dot']} ${online ? styles['fp-dot-live'] : styles['fp-dot-offline']}`}
+                aria-hidden="true"
+              />
+              <span
+                className={online ? styles['fp-online'] : styles['fp-offline']}
+              >
+                {online ? 'Online' : 'Offline'}
+              </span>
+              <span className={styles['fp-updated']}>
+                {online
+                  ? `Updated ${formatAge(latest?.ts, serverNow)}`
+                  : `Last seen ${formatAge(latest?.ts, serverNow)}`}
+              </span>
+              <span className={styles['fp-mode']}>{latest?.mode ?? '—'}</span>
+            </div>
           </div>
           {connectionError && (
             <span className={styles['fp-connection-error']} role="status">
@@ -140,23 +178,23 @@ export function AppLayout() {
           )}
         </div>
         <nav className={styles['fp-navigation']} aria-label="Main navigation">
-          {[
-            ...navigation,
-            ...(isAdmin ? [{ label: 'Control', to: '/control' }] : []),
-          ].map(({ label, to }) => (
-            <NavLink
-              key={to}
-              className={({ isActive }) =>
-                isActive
-                  ? `${styles['fp-nav-link']} ${styles['fp-active']}`
-                  : styles['fp-nav-link']
-              }
-              end={to === '/dashboard'}
-              to={to}
-            >
-              {label}
-            </NavLink>
-          ))}
+          <div className={styles['fp-nav-pill-group']}>
+            {navItems.map(({ label, to, icon: Icon }) => (
+              <NavLink
+                key={to}
+                className={({ isActive }) =>
+                  isActive
+                    ? `${styles['fp-nav-link']} ${styles['fp-active']}`
+                    : styles['fp-nav-link']
+                }
+                end={to === '/dashboard'}
+                to={to}
+              >
+                <Icon aria-hidden="true" size={15} />
+                <span>{label}</span>
+              </NavLink>
+            ))}
+          </div>
         </nav>
         <div className={styles['fp-scroll-track']} aria-hidden="true">
           <div className={styles['fp-scroll-progress']} ref={progressRef} />

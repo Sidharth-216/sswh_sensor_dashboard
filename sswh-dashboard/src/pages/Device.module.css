@@ -1,7 +1,9 @@
 .fp-device-page {
   display: grid;
-  gap: 1.2rem;
-  max-width: 62rem;
+  gap: 1.25rem;
+  margin: 0 auto;
+  max-width: 70rem;
+  width: 100%;
 }
 
 .fp-device-heading {
@@ -93,7 +95,7 @@
 .fp-meta-grid {
   border-top: 1px solid var(--fp-border-soft);
   display: grid;
-  gap: 0;
+  gap: 0 1.75rem;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   margin: 0;
 }
@@ -227,6 +229,12 @@
 .fp-contract-paths {
   display: grid;
   gap: 0.5rem;
+  min-width: 0;
+}
+
+.fp-contract-paths code {
+  max-width: 100%;
+  overflow-wrap: anywhere;
 }
 
 .fp-device-skeleton {
@@ -277,9 +285,74 @@
   }
 }
 
-@media (max-width: 580px) {
+@media (max-width: 640px) {
+  .fp-device-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
   .fp-meta-grid {
     grid-template-columns: 1fr;
+  }
+
+  .fp-threshold-table-wrap {
+    overflow-x: visible;
+  }
+
+  .fp-threshold-table {
+    min-width: 0;
+  }
+
+  .fp-threshold-table thead {
+    display: none;
+  }
+
+  .fp-threshold-table tbody {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .fp-threshold-table tbody tr {
+    background: var(--fp-surface-raised);
+    border: 1px solid var(--fp-border-soft);
+    border-radius: var(--fp-radius-md);
+    display: grid;
+    gap: 0.35rem;
+    padding: 0.8rem 0.9rem;
+  }
+
+  .fp-threshold-table tbody th {
+    border-bottom: 1px solid var(--fp-border-soft);
+    font-size: 0.82rem;
+    padding: 0 0 0.45rem;
+  }
+
+  .fp-threshold-table tbody td {
+    align-items: center;
+    border-bottom: 0;
+    display: flex;
+    gap: 0.75rem;
+    justify-content: space-between;
+    padding: 0.2rem 0;
+    text-align: right;
+  }
+
+  .fp-threshold-table tbody td::before {
+    color: var(--fp-muted);
+    content: attr(data-label);
+    font-size: 0.68rem;
+    font-weight: 700;
+    text-align: left;
+    text-transform: uppercase;
+  }
+
+  .fp-contract-card {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fp-contract-paths {
+    width: 100%;
   }
 }
 

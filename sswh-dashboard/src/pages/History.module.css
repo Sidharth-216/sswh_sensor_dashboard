@@ -1,6 +1,8 @@
 .fp-history-page {
   display: grid;
   gap: 1.25rem;
+  min-width: 0;
+  width: 100%;
 }
 
 .fp-history-heading {
@@ -210,9 +212,26 @@
 }
 
 @media (max-width: 520px) {
-  .fp-range-toolbar {
+  .fp-history-heading {
     align-items: flex-start;
     flex-direction: column;
+  }
+
+  .fp-range-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .fp-range-options {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .fp-range-option,
+  .fp-range-active {
+    min-width: 0;
+    width: 100%;
   }
 
   .fp-range-detail {
@@ -220,6 +239,16 @@
   }
 
   .fp-history-heading .fp-export-button {
+    justify-content: center;
+    width: 100%;
+  }
+
+  .fp-history-error {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .fp-history-error button {
     justify-content: center;
     width: 100%;
   }
