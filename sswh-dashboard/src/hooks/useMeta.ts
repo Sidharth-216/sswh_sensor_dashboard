@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useMockAuth } from '../auth/useMockAuth'
-import { telemetrySource } from '../data'
+import { useActiveTelemetrySource } from '../data/DemoModeContext'
 import type { DeviceMeta } from '../types/telemetry'
 import { useSourceSubscription } from './useSourceSubscription'
 
 export function useMeta() {
   const { isFirebaseAuth, authResolved, userId, role } = useMockAuth()
-  const canSubscribe = !isFirebaseAuth || (authResolved && userId !== null)
-  const subscriptionKey = `${userId ?? role}:${isFirebaseAuth ? 'firebase' : 'mock'}`
+  const { source, isDemoActive } = useActiveTelemetrySource()
+  const effectiveFirebase = isFirebaseAuth && !isDemoActive
+  const canSubscribe = !effectiveFirebase || (authResolved && userId !== null)
+  const subscriptionKey = `${userId ?? role}:${isDemoActive ? 'demo' : isFirebaseAuth ? 'firebase' : 'mock'}`
   const [result, setResult] = useState<{
     key: string
     meta: DeviceMeta | null
@@ -18,8 +20,7 @@ export function useMeta() {
   useSourceSubscription<DeviceMeta | null>({
     enabled: canSubscribe,
     subscriptionKey,
-    subscribe: (onValue, onError) =>
-      telemetrySource.subscribeMeta(onValue, onError),
+    subscribe: (onValue, onError) => source.subscribeMeta(onValue, onError),
     onValue(meta) {
       setResult({ key: subscriptionKey, meta, error: null, received: true })
     },
@@ -35,7 +36,7 @@ export function useMeta() {
 
   const current = result.key === subscriptionKey
   const authError =
-    isFirebaseAuth && authResolved && !userId
+    effectiveFirebase && authResolved && !userId
       ? new Error('Sign in to load device metadata.')
       : null
   const meta = current ? result.meta : null
@@ -44,7 +45,7 @@ export function useMeta() {
     meta,
     error,
     loading:
-      (isFirebaseAuth && !authResolved) ||
+      (effectiveFirebase && !authResolved) ||
       (!authError && (!current || (!result.received && result.error === null))),
   }
 }

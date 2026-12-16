@@ -1,13 +1,15 @@
 import { useState } from 'react'
 import { useMockAuth } from '../auth/useMockAuth'
-import { telemetrySource } from '../data'
+import { useActiveTelemetrySource } from '../data/DemoModeContext'
 import type { CommandAck, DeviceCommands } from '../types/telemetry'
 import { useSourceSubscription } from './useSourceSubscription'
 
 export function useControlState() {
   const { isFirebaseAuth, authResolved, userId, role } = useMockAuth()
-  const canSubscribe = !isFirebaseAuth || (authResolved && userId !== null)
-  const subscriptionKey = `${userId ?? role}:${isFirebaseAuth ? 'firebase' : 'mock'}`
+  const { source, isDemoActive } = useActiveTelemetrySource()
+  const effectiveFirebase = isFirebaseAuth && !isDemoActive
+  const canSubscribe = !effectiveFirebase || (authResolved && userId !== null)
+  const subscriptionKey = `${userId ?? role}:${isDemoActive ? 'demo' : isFirebaseAuth ? 'firebase' : 'mock'}`
   const [commandsResult, setCommandsResult] = useState<{
     key: string
     value: DeviceCommands | null
@@ -22,8 +24,7 @@ export function useControlState() {
   useSourceSubscription<DeviceCommands>({
     enabled: canSubscribe,
     subscriptionKey,
-    subscribe: (onValue, onError) =>
-      telemetrySource.subscribeCommands(onValue, onError),
+    subscribe: (onValue, onError) => source.subscribeCommands(onValue, onError),
     onValue(value) {
       setCommandsResult({ key: subscriptionKey, value, error: null })
     },
@@ -38,8 +39,7 @@ export function useControlState() {
   useSourceSubscription<CommandAck | null>({
     enabled: canSubscribe,
     subscriptionKey,
-    subscribe: (onValue, onError) =>
-      telemetrySource.subscribeAck(onValue, onError),
+    subscribe: (onValue, onError) => source.subscribeAck(onValue, onError),
     onValue(value) {
       setAckResult({ key: subscriptionKey, value, error: null })
     },
@@ -60,7 +60,7 @@ export function useControlState() {
     error:
       (commandsCurrent ? commandsResult.error : null) ??
       (ackCurrent ? ackResult.error : null) ??
-      (isFirebaseAuth && authResolved && !userId
+      (effectiveFirebase && authResolved && !userId
         ? new Error('Sign in to load device control state.')
         : null),
   }

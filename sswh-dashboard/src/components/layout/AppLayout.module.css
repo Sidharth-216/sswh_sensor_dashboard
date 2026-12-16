@@ -136,6 +136,54 @@
   color: var(--fp-accent);
 }
 
+.fp-logo-demo-toggle {
+  align-items: center;
+  background: var(--fp-surface);
+  border: 1.5px solid var(--fp-border);
+  border-radius: 50%;
+  cursor: pointer;
+  display: inline-flex;
+  flex-shrink: 0;
+  height: 2.35rem;
+  justify-content: center;
+  padding: 0.14rem;
+  position: relative;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease,
+    transform 150ms ease;
+  width: 2.35rem;
+}
+
+.fp-logo-demo-toggle img {
+  aspect-ratio: 1 / 1;
+  display: block;
+  height: 100%;
+  object-fit: contain;
+  width: 100%;
+}
+
+.fp-logo-demo-toggle:hover {
+  border-color: var(--fp-accent);
+  transform: scale(1.04);
+}
+
+.fp-logo-demo-active {
+  border-color: var(--fp-accent);
+  box-shadow: 0 0 0 3px var(--fp-accent-soft);
+}
+
+.fp-demo-live-dot {
+  background: var(--fp-good);
+  border: 2px solid var(--fp-surface);
+  border-radius: 50%;
+  bottom: -1px;
+  height: 0.62rem;
+  position: absolute;
+  right: -1px;
+  width: 0.62rem;
+}
+
 .fp-header-bottom {
   align-items: center;
   border-top: 1px solid var(--fp-border-soft);
@@ -178,6 +226,11 @@
   letter-spacing: 0.04em;
   padding: 0.25rem 0.55rem;
   text-transform: uppercase;
+}
+
+.fp-demo-active-tag {
+  background: var(--fp-accent-soft);
+  color: var(--fp-accent);
 }
 
 .fp-live-status {
@@ -389,7 +442,12 @@
     padding: 0.3rem 0.7rem;
   }
 
-  .fp-theme-toggle {
+  .fp-top-actions {
+    gap: 0.38rem;
+  }
+
+  .fp-theme-toggle,
+  .fp-logo-demo-toggle {
     height: 2.15rem;
     width: 2.15rem;
   }

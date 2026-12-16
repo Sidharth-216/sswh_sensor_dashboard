@@ -1,12 +1,14 @@
 import { useEffect, useState } from 'react'
 import { useMockAuth } from '../auth/useMockAuth'
-import { telemetrySource } from '../data'
+import { useActiveTelemetrySource } from '../data/DemoModeContext'
 import { useSourceSubscription } from './useSourceSubscription'
 
 export function useServerClock() {
   const { isFirebaseAuth, authResolved, userId, role } = useMockAuth()
-  const canSubscribe = !isFirebaseAuth || (authResolved && userId !== null)
-  const subscriptionKey = `${userId ?? role}:${isFirebaseAuth ? 'firebase' : 'mock'}`
+  const { source, isDemoActive } = useActiveTelemetrySource()
+  const effectiveFirebase = isFirebaseAuth && !isDemoActive
+  const canSubscribe = !effectiveFirebase || (authResolved && userId !== null)
+  const subscriptionKey = `${userId ?? role}:${isDemoActive ? 'demo' : isFirebaseAuth ? 'firebase' : 'mock'}`
   const [localTime, setLocalTime] = useState(() => Date.now())
   const [offset, setOffset] = useState(0)
 
@@ -14,7 +16,7 @@ export function useServerClock() {
     enabled: canSubscribe,
     subscriptionKey,
     subscribe: (onValue, onError) =>
-      telemetrySource.subscribeServerTimeOffset(onValue, onError),
+      source.subscribeServerTimeOffset(onValue, onError),
     onValue: setOffset,
     onError: () => setOffset(0),
   })

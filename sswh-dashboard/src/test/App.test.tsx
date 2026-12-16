@@ -356,4 +356,36 @@ describe('landing, authentication, and protected dashboard routes', () => {
       expect(screen.getByText('Offline')).toBeInTheDocument()
     })
   })
+
+  it('toggles 3.5s demo values, history, and control when clicking the top-right logo', async () => {
+    await signInViaUi()
+
+    expect(
+      screen.queryByRole('link', { name: 'Control' }),
+    ).not.toBeInTheDocument()
+
+    const logoToggle = screen.getByRole('button', {
+      name: 'Start live demo data',
+    })
+    fireEvent.click(logoToggle)
+
+    expect(
+      screen.getByRole('button', { name: 'Stop live demo data' }),
+    ).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByText('Live demo · 3.5s')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: 'Control' })).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('link', { name: 'Control' }))
+    expect(
+      await screen.findByRole('heading', { name: 'Device control' }),
+    ).toBeInTheDocument()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Stop live demo data' }))
+    expect(
+      screen.getByRole('button', { name: 'Start live demo data' }),
+    ).toHaveAttribute('aria-pressed', 'false')
+    expect(
+      screen.queryByRole('heading', { name: 'Device control' }),
+    ).not.toBeInTheDocument()
+  })
 })

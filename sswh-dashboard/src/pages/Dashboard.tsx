@@ -19,6 +19,7 @@ import { useMockAuth } from '../auth/useMockAuth'
 import { DEVICE_ID } from '../config/constants'
 import { thresholds } from '../config/thresholds'
 import { IS_MOCK_SOURCE } from '../data'
+import { useDemoMode } from '../data/DemoModeContext'
 import { mockSource } from '../data/mockSource'
 import { useLatest } from '../hooks/useLatest'
 import { useMeta } from '../hooks/useMeta'
@@ -429,6 +430,7 @@ function RefreshReadingsButton({
 
 export function Dashboard() {
   const { isAdmin } = useMockAuth()
+  const { isDemoActive } = useDemoMode()
   const { latest, error, loading, refreshing, refresh } = useLatest()
   const { meta } = useMeta()
   const { online } = useOnline(latest?.ts)
@@ -506,7 +508,13 @@ export function Dashboard() {
         </div>
       </section>
 
-      {IS_MOCK_SOURCE ? (
+      {isDemoActive ? (
+        <div className={styles['fp-illustrative-note']} role="note">
+          <span className={styles['fp-demo-indicator']} aria-hidden="true" />
+          Live demo simulation active — readings and tank level update every 3.5
+          seconds. Click the top-right SSWH logo again to stop.
+        </div>
+      ) : IS_MOCK_SOURCE ? (
         <div className={styles['fp-illustrative-note']} role="note">
           <span className={styles['fp-demo-indicator']} aria-hidden="true" />
           Illustrative simulator readings — not live sensor measurements.
@@ -711,7 +719,7 @@ export function Dashboard() {
             </div>
             <div className={styles['fp-actuator-heading-actions']}>
               <span className={styles['fp-readonly']}>Read only</span>
-              {isAdmin && (
+              {(isAdmin || isDemoActive) && (
                 <Link className={styles['fp-open-control']} to="/control">
                   Open control
                   <ArrowRight aria-hidden="true" size={14} />

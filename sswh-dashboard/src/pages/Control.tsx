@@ -12,7 +12,7 @@ import {
 import { useEffect, useState } from 'react'
 import { Navigate } from 'react-router-dom'
 import { useMockAuth } from '../auth/useMockAuth'
-import { telemetrySource } from '../data'
+import { useActiveTelemetrySource } from '../data/DemoModeContext'
 import { useControlState } from '../hooks/useControlState'
 import { useLatest } from '../hooks/useLatest'
 import { useOnline } from '../hooks/useOnline'
@@ -150,6 +150,9 @@ function numberValue(value: number | undefined) {
 
 export function Control() {
   const { isAdmin, isFirebaseAuth } = useMockAuth()
+  const { source, isDemoActive } = useActiveTelemetrySource()
+  const effectiveAdmin = isAdmin || isDemoActive
+  const effectiveFirebase = isFirebaseAuth && !isDemoActive
   const { latest, loading: latestLoading, error: latestError } = useLatest()
   const { commands, ack, error: controlError } = useControlState()
   const { online } = useOnline(latest?.ts)
@@ -170,7 +173,7 @@ export function Control() {
     return () => window.clearInterval(timer)
   }, [commandPending])
 
-  if (!isAdmin) return <Navigate replace to="/dashboard" />
+  if (!effectiveAdmin) return <Navigate replace to="/dashboard" />
 
   if ((!latest || !commands) && dataError) {
     return (
@@ -203,12 +206,12 @@ export function Control() {
     typeof latest.faultCode === 'string' ? latest.faultCode : 'NONE'
   const faultActive = safeState || faultCode !== 'NONE'
   const commandDisabledReason = getCommandDisabledReason(
-    isAdmin,
+    effectiveAdmin,
     online,
     safeState,
   )
   const outputDisabledReason = getControlDisabledReason({
-    isAdmin,
+    isAdmin: effectiveAdmin,
     online,
     mode: commands.mode,
     safeState,
@@ -225,11 +228,13 @@ export function Control() {
     setSuccessMessage('')
     setSending(true)
     try {
-      await telemetrySource.sendCommand(patch)
+      await source.sendCommand(patch)
       setSuccessMessage(
-        isFirebaseAuth
-          ? 'Command sent; waiting for device acknowledgement.'
-          : 'Command submitted to the simulator; waiting for device acknowledgement.',
+        isDemoActive
+          ? 'Demo command applied to simulated controls (Firebase is untouched).'
+          : effectiveFirebase
+            ? 'Command sent; waiting for device acknowledgement.'
+            : 'Command submitted to the simulator; waiting for device acknowledgement.',
       )
       return true
     } catch (error) {
@@ -281,9 +286,11 @@ export function Control() {
           <p className={styles['fp-control-eyebrow']}>Admin workspace</p>
           <h1>Device control</h1>
           <p>
-            {isFirebaseAuth
-              ? 'Commands are sent to the connected device. Firmware safety rules remain authoritative.'
-              : 'Commands are simulated locally. No hardware is connected, and the device always has final authority.'}
+            {isDemoActive
+              ? 'Demo mode active — commands update simulated readings only and never write to Firebase.'
+              : effectiveFirebase
+                ? 'Commands are sent to the connected device. Firmware safety rules remain authoritative.'
+                : 'Commands are simulated locally. No hardware is connected, and the device always has final authority.'}
           </p>
         </div>
         <span
@@ -436,7 +443,7 @@ export function Control() {
             className={styles['fp-stop-all']}
             disabled={
               !online ||
-              !isAdmin ||
+              !effectiveAdmin ||
               stopAllPending ||
               sending ||
               Boolean(dataError)
@@ -568,7 +575,7 @@ export function Control() {
             className={styles['fp-secondary-button']}
             disabled={
               !online ||
-              !isAdmin ||
+              !effectiveAdmin ||
               commandPending ||
               sending ||
               Boolean(dataError)

@@ -1,4 +1,5 @@
 import { Navigate, useLocation } from 'react-router-dom'
+import { useDemoMode } from '../data/DemoModeContext'
 import { useMockAuth } from './useMockAuth'
 import type { ReactNode } from 'react'
 
@@ -10,6 +11,7 @@ export function ProtectedRoute({
   requiredRole?: 'viewer' | 'admin'
 }) {
   const { role, isLoading } = useMockAuth()
+  const { isDemoActive } = useDemoMode()
   const location = useLocation()
 
   if (isLoading) {
@@ -18,7 +20,7 @@ export function ProtectedRoute({
   if (role === 'signed-out') {
     return <Navigate replace state={{ from: location }} to="/login" />
   }
-  if (requiredRole === 'admin' && role !== 'admin') {
+  if (requiredRole === 'admin' && role !== 'admin' && !isDemoActive) {
     return <Navigate replace to="/dashboard" />
   }
   return children

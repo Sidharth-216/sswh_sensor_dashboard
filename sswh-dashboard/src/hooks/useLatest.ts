@@ -1,13 +1,15 @@
 import { useCallback, useState } from 'react'
 import { useMockAuth } from '../auth/useMockAuth'
-import { telemetrySource } from '../data'
+import { useActiveTelemetrySource } from '../data/DemoModeContext'
 import type { PartialLatestTelemetry } from '../types/telemetry'
 import { useSourceSubscription } from './useSourceSubscription'
 
 export function useLatest() {
   const { isFirebaseAuth, authResolved, userId, role } = useMockAuth()
-  const canSubscribe = !isFirebaseAuth || (authResolved && userId !== null)
-  const subscriptionKey = `${userId ?? role}:${isFirebaseAuth ? 'firebase' : 'mock'}`
+  const { source, isDemoActive } = useActiveTelemetrySource()
+  const effectiveFirebase = isFirebaseAuth && !isDemoActive
+  const canSubscribe = !effectiveFirebase || (authResolved && userId !== null)
+  const subscriptionKey = `${userId ?? role}:${isDemoActive ? 'demo' : isFirebaseAuth ? 'firebase' : 'mock'}`
   const [result, setResult] = useState<{
     key: string
     latest: PartialLatestTelemetry | null
@@ -21,8 +23,7 @@ export function useLatest() {
   useSourceSubscription<PartialLatestTelemetry | null>({
     enabled: canSubscribe,
     subscriptionKey: key,
-    subscribe: (onValue, onError) =>
-      telemetrySource.subscribeLatest(onValue, onError),
+    subscribe: (onValue, onError) => source.subscribeLatest(onValue, onError),
     onValue(value) {
       setResult({ key, latest: value, error: null, received: true })
       setRefreshing(false)
@@ -44,7 +45,7 @@ export function useLatest() {
   }, [])
   const current = result.key === key
   const authError =
-    isFirebaseAuth && authResolved && !userId
+    effectiveFirebase && authResolved && !userId
       ? new Error('Sign in to load device readings.')
       : null
 
@@ -52,7 +53,7 @@ export function useLatest() {
     latest: current ? result.latest : null,
     error: authError ?? (current ? result.error : null),
     loading:
-      (isFirebaseAuth && !authResolved) ||
+      (effectiveFirebase && !authResolved) ||
       (!authError && (!current || (!result.received && result.error === null))),
     refreshing,
     refresh,

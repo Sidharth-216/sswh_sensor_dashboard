@@ -3,12 +3,14 @@ import { DEVICE_ID } from '../config/constants'
 import { thresholds } from '../config/thresholds'
 import { useMockAuth } from '../auth/useMockAuth'
 import { IS_MOCK_SOURCE } from '../data'
+import { useDemoMode } from '../data/DemoModeContext'
 import { useMeta } from '../hooks/useMeta'
 import { StatusChip } from '../components/common/StatusChip'
 import styles from './Device.module.css'
 
 export function Device() {
   const { userId, isFirebaseAuth } = useMockAuth()
+  const { isDemoActive } = useDemoMode()
   const { meta, loading, error } = useMeta()
 
   if (loading) {
@@ -74,7 +76,11 @@ export function Device() {
           </p>
         </div>
         <span className={styles['fp-illustrative-tag']}>
-          {IS_MOCK_SOURCE ? 'Illustrative metadata' : 'Device metadata'}
+          {isDemoActive
+            ? 'Demo simulation'
+            : IS_MOCK_SOURCE
+              ? 'Illustrative metadata'
+              : 'Device metadata'}
         </span>
       </header>
 

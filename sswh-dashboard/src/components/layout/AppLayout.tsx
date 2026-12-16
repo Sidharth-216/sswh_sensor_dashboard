@@ -12,6 +12,7 @@ import { useState } from 'react'
 import { NavLink, Outlet } from 'react-router-dom'
 import sswhLogo from '../../assets/sswh-logo.png'
 import { DEVICE_ID } from '../../config/constants'
+import { useDemoMode } from '../../data/DemoModeContext'
 import { useLatest } from '../../hooks/useLatest'
 import { useMeta } from '../../hooks/useMeta'
 import { useOnline } from '../../hooks/useOnline'
@@ -32,6 +33,7 @@ export function AppLayout() {
   const { meta, error: metaError } = useMeta()
   const { online, serverNow } = useOnline(latest?.ts)
   const { isDark, toggle: toggleTheme } = useTheme()
+  const { isDemoActive, toggleDemo } = useDemoMode()
   const {
     isAdmin,
     isFirebaseAuth,
@@ -59,7 +61,7 @@ export function AppLayout() {
 
   const navItems = [
     ...navigation,
-    ...(isAdmin
+    ...(isAdmin || isDemoActive
       ? [{ label: 'Control', to: '/control', icon: SlidersHorizontal }]
       : []),
   ]
@@ -125,18 +127,44 @@ export function AppLayout() {
                 <Moon aria-hidden="true" size={17} />
               )}
             </button>
+            <button
+              aria-label={
+                isDemoActive ? 'Stop live demo data' : 'Start live demo data'
+              }
+              aria-pressed={isDemoActive}
+              className={`${styles['fp-logo-demo-toggle']} ${isDemoActive ? styles['fp-logo-demo-active'] : ''}`}
+              onClick={toggleDemo}
+              title={
+                isDemoActive
+                  ? 'Live demo active (every 3.5s) — click to stop'
+                  : 'Click to preview live demo readings'
+              }
+              type="button"
+            >
+              <img alt="" aria-hidden="true" src={sswhLogo} />
+              {isDemoActive && (
+                <span
+                  className={styles['fp-demo-live-dot']}
+                  aria-hidden="true"
+                />
+              )}
+            </button>
           </div>
         </div>
         <div className={styles['fp-header-bottom']}>
           <div className={styles['fp-device-identity']}>
             <span className={styles['fp-device-name']}>{deviceName}</span>
             <span className={styles['fp-location']}>{deviceLocation}</span>
-            <span className={styles['fp-illustrative-tag']}>
-              {isFirebaseAuth
-                ? online
-                  ? 'Live device'
-                  : 'Firebase source'
-                : 'Illustrative demo'}
+            <span
+              className={`${styles['fp-illustrative-tag']} ${isDemoActive ? styles['fp-demo-active-tag'] : ''}`}
+            >
+              {isDemoActive
+                ? 'Live demo · 3.5s'
+                : isFirebaseAuth
+                  ? online
+                    ? 'Live device'
+                    : 'Firebase source'
+                  : 'Illustrative demo'}
             </span>
           </div>
           <div className={styles['fp-status-cluster']}>

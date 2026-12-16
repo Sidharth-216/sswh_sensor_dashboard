@@ -6,6 +6,7 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { IS_MOCK_SOURCE } from '../data'
+import { useDemoMode } from '../data/DemoModeContext'
 import {
   HistoryChart,
   type ChartSeries,
@@ -69,6 +70,7 @@ const series = {
 } satisfies Record<string, ChartSeries[]>
 
 export function History() {
+  const { isDemoActive } = useDemoMode()
   const [rangeHours, setRangeHours] = useState<HistoryRangeHours>(6)
   const [retryToken, setRetryToken] = useState(0)
   const { points, chartPoints, loading, error } = useHistory(
@@ -133,9 +135,11 @@ export function History() {
       </section>
 
       <div className={styles['fp-history-note']} role="note">
-        {IS_MOCK_SOURCE
-          ? 'Illustrative simulator data. '
-          : 'History is read from the connected device. '}
+        {isDemoActive
+          ? 'Live demo simulation data (updates every 3.5s on dashboard). '
+          : IS_MOCK_SOURCE
+            ? 'Illustrative simulator data. '
+            : 'History is read from the connected device. '}
         CSV contains the full visible range; charts reduce long ranges to at
         most 500 points for readability.
       </div>
